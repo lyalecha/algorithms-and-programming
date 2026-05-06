@@ -1,0 +1,167 @@
+algorithms-and-programming/
+  task1/
+ index.html
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Форма</title>
+
+  <!-- Подключение стилей -->
+  <link rel="stylesheet" href="styles/default.css">
+  <link rel="stylesheet" href="styles/app.css">
+
+  <!-- Подключение скрипта -->
+  <script defer src="index.js" type="module"></script>
+</head>
+<body>
+
+  <form class="contact-form">
+    <label for="name">Имя и фамилия:</label>
+    <input type="text" id="name" name="name">
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email">
+
+    <label for="password">Пароль:</label>
+    <input type="password" id="password" name="password">
+
+    <label for="message">Сообщение:</label>
+    <textarea id="message" name="message"></textarea>
+
+    <button type="submit">Отправить</button>
+  </form>
+
+</body>
+</html>
+
+task2/
+styles/app.css
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+textarea {
+  resize: none;
+}
+ task3/
+ utils.js — функция isValidName
+
+export function isValidName(name) {
+  const parts = name.trim().split(' ');
+
+  if (parts.length < 2) {
+    return false;
+  }
+
+  return parts.every(word => /^[A-ZА-Я][a-zа-я]+$/.test(word));
+}
+task4/
+ utils.js — функция isValidPassword
+
+export function isValidPassword(password) {
+  if (password.length < 8) {
+    return false;
+  }
+
+  const hasDigit = /\d/.test(password);
+
+  return hasDigit;
+}
+
+Проверка 
+
+isValidName('Test Name'); // true
+isValidName('TestName'); // false
+isValidName('test Name'); // false
+
+isValidPassword('qwerty123'); // true
+isValidPassword('qwertyqwerty'); // false
+isValidPassword('qwerty1'); // false 
+
+валидация формы в index.js
+
+index.js
+
+import { isValidName, isValidPassword } from './utils.js';
+
+const form = document.querySelector('.contact-form');
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// показать ошибку
+const showError = (input, message) => {
+  let error = input.nextElementSibling;
+
+  if (!error || !error.classList.contains('error-message')) {
+    error = document.createElement('div');
+    error.className = 'error-message';
+    input.after(error);
+  }
+
+  error.textContent = message;
+};
+
+// убрать ошибку
+const clearError = (input) => {
+  const error = input.nextElementSibling;
+  if (error && error.classList.contains('error-message')) {
+    error.remove();
+  }
+};
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const name = form.name;
+  const email = form.email;
+  const password = form.password;
+  const message = form.message;
+
+  let isValid = true;
+
+  // --- NAME ---
+  if (!isValidName(name.value)) {
+    showError(name, 'Введите имя и фамилию с заглавных букв');
+    isValid = false;
+  } else {
+    clearError(name);
+  }
+
+  // --- EMAIL ---
+  if (!emailRegex.test(email.value)) {
+    showError(email, 'Введите корректный email');
+    isValid = false;
+  } else {
+    clearError(email);
+  }
+
+  // --- PASSWORD ---
+  if (!isValidPassword(password.value)) {
+    showError(password, 'Пароль минимум 8 символов и 1 цифра');
+    isValid = false;
+  } else {
+    clearError(password);
+  }
+
+  // --- MESSAGE ---
+  if (message.value.trim() === '') {
+    showError(message, 'Введите сообщение');
+    isValid = false;
+  } else {
+    clearError(message);
+  }
+
+  // --- SUCCESS ---
+  if (isValid) {
+    alert('Форма успешно отправлена!');
+    form.reset();
+  }
+});
